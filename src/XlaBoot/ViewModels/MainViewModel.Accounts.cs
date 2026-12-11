@@ -106,7 +106,7 @@ public partial class MainViewModel
         _steamTokens = login is { SteamAccount: { } account, SteamRefreshToken: { } token }
             ? new Steam.SteamTokens(account, token, login.SteamGuardData)
             : null;
-        OnPropertyChanged(nameof(SteamStatus));
+        SteamSignInChanged();
     }
 
     /// <summary>After a login Square Enix accepted: keep or forget this account, then refresh the list.</summary>

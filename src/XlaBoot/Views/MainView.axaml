@@ -279,8 +279,15 @@
               <TextBlock Text="{x:Static loc:Strings.Login_SteamAccount}" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
-          <TextBlock Classes="dim" Text="{Binding SteamStatus}" TextWrapping="Wrap" FontSize="12.5"
-                     Margin="36,-4,0,0" IsVisible="{Binding IsSteamAccount}"/>
+          <!-- Sign out sits on the status line itself, so the login page gets no taller. -->
+          <Grid ColumnDefinitions="*,Auto" Margin="36,-4,0,0" IsVisible="{Binding IsSteamAccount}">
+            <TextBlock Classes="dim" Text="{Binding SteamStatus}" TextWrapping="Wrap" FontSize="12.5"
+                       VerticalAlignment="Center"/>
+            <Button Grid.Column="1" Classes="secondary" Content="{x:Static loc:Strings.Steam_SignOut}"
+                    Command="{Binding SignOutOfSteamCommand}" IsEnabled="{Binding !IsBusy}"
+                    IsVisible="{Binding CanSignOutOfSteam}" FontSize="12.5" Padding="10,4" Margin="8,0,0,0"
+                    VerticalAlignment="Center"/>
+          </Grid>
 
           <!-- Shown for every account: the lobby checks the trial entitlement whatever the platform. -->
           <Button Classes="check" Command="{Binding ToggleIsFreeTrialCommand}" IsEnabled="{Binding !IsBusy}">

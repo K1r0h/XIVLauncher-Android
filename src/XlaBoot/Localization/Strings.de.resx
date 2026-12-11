@@ -703,6 +703,12 @@
   <data name="Home_NoGameDetail" xml:space="preserve">
     <value>Tippe auf Spielen, um es zu installieren, oder wähle deine Kopie in den Einstellungen.</value>
   </data>
+  <data name="Steam_SignOut" xml:space="preserve">
+    <value>Von Steam abmelden</value>
+  </data>
+  <data name="Steam_SignedOut" xml:space="preserve">
+    <value>Von Steam abgemeldet. Beim nächsten Steam-Login werden Konto und Passwort erneut abgefragt.</value>
+  </data>
   <data name="Steam_SignedInAs" xml:space="preserve">
     <value>Bei Steam angemeldet als {0}.</value>
   </data>

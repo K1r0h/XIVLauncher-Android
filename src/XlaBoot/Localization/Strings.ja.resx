@@ -703,6 +703,12 @@
   <data name="Home_NoGameDetail" xml:space="preserve">
     <value>「プレイ」をタップしてインストールするか、設定でお手持ちのコピーを選んでください。</value>
   </data>
+  <data name="Steam_SignOut" xml:space="preserve">
+    <value>Steamからサインアウト</value>
+  </data>
+  <data name="Steam_SignedOut" xml:space="preserve">
+    <value>Steamからサインアウトしました。次回のSteamログインではアカウントとパスワードを再入力します。</value>
+  </data>
   <data name="Steam_SignedInAs" xml:space="preserve">
     <value>{0} としてSteamにサインイン済みです。</value>
   </data>

@@ -703,6 +703,12 @@
   <data name="Home_NoGameDetail" xml:space="preserve">
     <value>Tap Play to install it, or pick your copy in Settings.</value>
   </data>
+  <data name="Steam_SignOut" xml:space="preserve">
+    <value>Sign out of Steam</value>
+  </data>
+  <data name="Steam_SignedOut" xml:space="preserve">
+    <value>Signed out of Steam. The next Steam login asks for your account and password.</value>
+  </data>
   <data name="Steam_SignedInAs" xml:space="preserve">
     <value>Signed in to Steam as {0}.</value>
   </data>

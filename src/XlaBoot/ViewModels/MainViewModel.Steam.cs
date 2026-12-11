@@ -25,6 +25,7 @@ public partial class MainViewModel : ISteamPrompts
     /// <summary>"Use Steam service account" on the login page.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SteamStatus))]
+    [NotifyPropertyChangedFor(nameof(CanSignOutOfSteam))]
     private bool _isSteamAccount;
 
     [RelayCommand]
@@ -42,6 +43,48 @@ public partial class MainViewModel : ISteamPrompts
     public string SteamStatus => _steamTokens is { } tokens
         ? Loc.F(Strings.Steam_SignedInAs, tokens.Account)
         : Strings.Steam_WillAsk;
+
+    /// <summary>"Sign out of Steam" under the status line: only when there is a kept sign-in to forget.</summary>
+    public bool CanSignOutOfSteam => IsSteamAccount && _steamTokens != null;
+
+    /// <summary>
+    /// Forgets the kept Steam sign-in of the account in the form (and the Lossless Scaling download's, when it is the
+    /// same Steam account), so that account's next Steam login asks for the Steam account and password again. The
+    /// saved Square Enix login and the other saved accounts are kept.
+    /// </summary>
+    [RelayCommand]
+    private void SignOutOfSteam()
+    {
+        var steamAccount = _steamTokens?.Account;
+        _steamSignIn?.Cancel();
+        _steamTokens = null;
+        try
+        {
+            var user = Username.Trim();
+            var saved = SavedAccounts.Select(r => r.Login).FirstOrDefault(l => IsSameUser(l.User, user));
+            if (saved != null)
+            {
+                var cleared = saved with { SteamAccount = null, SteamRefreshToken = null, SteamGuardData = null };
+                SaveCredentials?.Invoke(cleared);
+                ShowAccounts(SavedAccounts.Select(r => IsSameUser(r.User, user) ? cleared : r.Login).ToList());
+            }
+            if (steamAccount != null && LoadLosslessSteam?.Invoke() is { } lossless
+                && string.Equals(lossless.Account, steamAccount, StringComparison.OrdinalIgnoreCase))
+                SaveLosslessSteam?.Invoke(null);
+            Greeting = Strings.Steam_SignedOut;
+        }
+        catch (Exception ex)
+        {
+            Greeting = Loc.F(Strings.Greet_SaveLoginFailed, ex.GetType().Name);
+        }
+        SteamSignInChanged();
+    }
+
+    private void SteamSignInChanged()
+    {
+        OnPropertyChanged(nameof(SteamStatus));
+        OnPropertyChanged(nameof(CanSignOutOfSteam));
+    }
 
     /// <summary>
     /// Tells Steam this is a different client from the user's desktop Steam. Without a distinct value,
@@ -97,7 +140,7 @@ public partial class MainViewModel : ISteamPrompts
                 try
                 {
                     _steamTokens = await steam.SignInAsync(_steamTokens, this, _steamSignIn.Token);
-                    OnPropertyChanged(nameof(SteamStatus));
+                    SteamSignInChanged();
                     return steam;
                 }
                 catch (OperationCanceledException) when (_preferSteamGuardCode && attempt == 0)
@@ -169,7 +212,7 @@ public partial class MainViewModel : ISteamPrompts
                     if (saved != null && ReferenceEquals(saved, _steamTokens))
                     {
                         _steamTokens = tokens; // refreshed, same account
-                        OnPropertyChanged(nameof(SteamStatus));
+                        SteamSignInChanged();
                     }
                     return downloaded;
                 }
